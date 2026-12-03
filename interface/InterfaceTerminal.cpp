@@ -18,6 +18,8 @@
 InterfaceTerminal::InterfaceTerminal(Jogador& jogador1, Jogador& jogador2, Partida& partida)
 :jogador1(jogador1), jogador2(jogador2), partida(partida){}
 
+
+
 void InterfaceTerminal::exibirEstadoFrota(
     const Jogador& jogador, int coluna
 )
@@ -690,33 +692,68 @@ void InterfaceTerminal::exibirInstrucoes()
 }
 
 void InterfaceTerminal::exibirTelaVitoria(int numeroJogador){
-
     limparTela();
 
+    Jogador& vencedor = numeroJogador == 1 ? jogador1 : jogador2;
+    int acertos = 0;
+    int erros = 0;
+    const TabuleiroRadar& radar = vencedor.getRadar();
+    for (int linha = 0; radar.coordenadaValida({linha, 0}); ++linha)
+    {
+        for (int coluna = 0; radar.coordenadaValida({linha, coluna}); ++coluna)
+        {
+            TipoCelula celula = radar.getCelula({linha, coluna});
+            if (celula == TipoCelula::Acerto)
+                ++acertos;
+            else if (celula == TipoCelula::Erro)
+                ++erros;
+        }
+    }
+
+    int naviosRestantes = 0;
+    for (const Navio* navio : vencedor.listarNavios())
+    {
+        if (!navio->estaAfundado())
+            ++naviosRestantes;
+    }
+
+    constexpr int largura = 52;
+    auto borda = []()
+    {
+        std::cout << "  " << Cores::Ciano << '+'
+                  << std::string(largura, '=') << '+' << Cores::Reset << '\n';
+    };
+    auto linha = [](const std::string& texto, const char* cor = Cores::Reset)
+    {
+        int esquerda = (largura - static_cast<int>(texto.size())) / 2;
+        int direita = largura - static_cast<int>(texto.size()) - esquerda;
+        std::cout << "  " << Cores::Ciano << '|' << Cores::Reset
+                  << std::string(esquerda, ' ') << cor << texto << Cores::Reset
+                  << std::string(direita, ' ') << Cores::Ciano << '|'
+                  << Cores::Reset << '\n';
+    };
+
     std::cout << "\n\n";
-
-    exibirTituloCentralizado(
-        "===== FIM DE JOGO =====", true
-    );
-
-    std::cout << "\n";
-
-    exibirTituloCentralizado(
-        "JOGADOR " + std::to_string(numeroJogador)
-        + " VENCEU!", true
-    );
-
-    std::cout << "\n\n";
-
-    exibirTituloCentralizado(
-        "Todas as embarcacoes inimigas foram afundadas!"
-    );
-
-    std::cout << "\n\n";
-
-    exibirTituloCentralizado(
-        "Pressione ENTER para encerrar..."
-    );
+    borda();
+    linha("");
+    linha("*  FIM DE JOGO  *", Cores::Amarelo);
+    linha("");
+    linha("      |__", Cores::Ciano);
+    linha("      |\\/", Cores::Ciano);
+    linha("  ____|___", Cores::Ciano);
+    linha("  \\_______/", Cores::Ciano);
+    linha("~~~~~~~~~~~~~~~~~", Cores::Azul);
+    linha("");
+    linha("JOGADOR " + std::to_string(numeroJogador) + " VENCEU!", Cores::Verde);
+    linha("Toda a frota adversaria foi afundada.");
+    linha("");
+    linha("--- RESUMO DA BATALHA ---", Cores::Amarelo);
+    linha("Tiros: " + std::to_string(acertos + erros)
+          + "   |   Acertos: " + std::to_string(acertos));
+    linha("Navios restantes: " + std::to_string(naviosRestantes));
+    linha("");
+    borda();
+    std::cout << "\n  Pressione ENTER para encerrar..." << std::flush;
 
     std::string entrada;
     std::getline(std::cin, entrada);
