@@ -523,22 +523,8 @@ void InterfaceTerminal::iniciar(){
 
                 case 3:
                 {
-                    limparTela();
-
-                    exibirTituloCentralizado(
-                    "CONFIGURACOES", true
-                    );
-
-                    std::cout
-                    << "\nA configuracao de quantidades "
-                    << "sera integrada a ConfiguracaoFrota.\n\n"
-                    << "Pressione ENTER para voltar...";
-
-                    std::string entrada;
-
-                    if (!std::getline(std::cin, entrada))
-                    return false;
-
+                    if (!configurarFrota())
+                        return false;
                     break;
                 }
 
@@ -555,6 +541,49 @@ void InterfaceTerminal::iniciar(){
             }
         }
     }
+
+bool InterfaceTerminal::configurarFrota()
+{
+    const TipoNavio tipos[] = {
+        TipoNavio::PortaAvioes, TipoNavio::Encouracado, TipoNavio::Cruzador,
+        TipoNavio::Destroyer, TipoNavio::Submarino
+    };
+
+    while (true)
+    {
+        limparTela();
+        exibirTituloCentralizado("CONFIGURACOES DA FROTA", true);
+        std::cout << "\nA mesma frota sera usada pelos dois jogadores.\n"
+                  << "Escolha de 1 a " << ConfiguracaoFrota::MAX_NAVIOS
+                  << " navios no total.\n\n";
+
+        for (int i = 0; i < 5; ++i)
+        {
+            auto navio = configuracao.criarNavio(tipos[i]);
+            std::cout << "[" << i + 1 << "] " << navio->getNome()
+                      << " (tamanho " << navio->getTamanho() << "): "
+                      << configuracao.getQuantidade(tipos[i]) << '\n';
+        }
+        std::cout << "[0] Voltar ao menu\n\n";
+
+        int opcao;
+        if (!lerInteiro("Escolha o tipo de navio: ", opcao))
+            return false;
+        if (opcao == 0)
+            return true;
+        if (opcao < 1 || opcao > 5)
+        {
+            mostrarErroTemporario("Opcao invalida!");
+            continue;
+        }
+
+        int quantidade;
+        if (!lerInteiro("Nova quantidade (0 a 10): ", quantidade))
+            return false;
+        if (!configuracao.definirQuantidade(tipos[opcao - 1], quantidade))
+            mostrarErroTemporario("Quantidade invalida: mantenha de 1 a 10 navios no total.");
+    }
+}
 
 
 void InterfaceTerminal::exibirInstrucoes()

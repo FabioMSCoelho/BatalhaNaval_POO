@@ -20,9 +20,13 @@ private:
     std::vector<TipoNavio> tipos;
 
 public:
+    static constexpr int MAX_NAVIOS = 10;
+
     ConfiguracaoFrota();
 
     const std::vector<TipoNavio>& getTipos() const;
+    int getQuantidade(TipoNavio tipo) const;
+    bool definirQuantidade(TipoNavio tipo, int quantidade);
 
     std::unique_ptr<Navio> criarNavio(TipoNavio tipo) const;
 };

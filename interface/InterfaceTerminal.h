@@ -55,6 +55,8 @@ private:
 
     bool exibirMenuInicial();
 
+    bool configurarFrota();
+
     void exibirInstrucoes();
 
     void exibirTelaTurno(Jogador& jogador, int turno);
