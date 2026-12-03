@@ -1,5 +1,6 @@
 #include "InterfaceTerminal.h"
 #include "../util/Cores.h"
+#include "../configuracao/PosicionamentoAutomatico.h"
 
 #include <iostream>
 #include <limits>
@@ -214,7 +215,7 @@ bool InterfaceTerminal::lerCoordenada(
     return true;
 }
 
-bool InterfaceTerminal::posicionarFrota(Jogador& jogador, int numeroJogador){
+bool InterfaceTerminal::posicionarFrotaManual(Jogador& jogador, int numeroJogador){
     for(TipoNavio tipo : configuracao.getTipos()){
         while(true){
             auto navio = configuracao.criarNavio(tipo);
@@ -287,6 +288,68 @@ bool InterfaceTerminal::posicionarFrota(Jogador& jogador, int numeroJogador){
             << "Tente novamente. \n";
 
             std::this_thread::sleep_for(std::chrono::seconds(3));
+        }
+    }
+
+    return true;
+}
+
+bool InterfaceTerminal::posicionarFrota(Jogador& jogador, int numeroJogador){
+    limparTela();
+    exibirTituloCentralizado("POSICIONAMENTO DO JOGADOR "
+                            + std::to_string(numeroJogador), true);
+    std::cout << "\n1 - Posicionamento manual\n"
+              << "2 - Posicionamento automatico\n\n";
+
+    int opcao;
+    while (true)
+    {
+        if (!lerInteiro("Escolha: ", opcao))
+            return false;
+        if (opcao == 1 || opcao == 2)
+            break;
+        mostrarErroTemporario("Opcao invalida!");
+    }
+
+    if (opcao == 1)
+    {
+        if (!posicionarFrotaManual(jogador, numeroJogador))
+            return false;
+    }
+    else
+    {
+        while (true)
+        {
+            Jogador candidato(jogador.getNome());
+            if (!PosicionamentoAutomatico::posicionar(candidato, configuracao))
+            {
+                std::cout << "Nao foi possivel posicionar a frota automaticamente.\n";
+                return false;
+            }
+
+            limparTela();
+            exibirTituloCentralizado("FROTA SORTEADA DO JOGADOR "
+                                    + std::to_string(numeroJogador), true);
+            std::cout << '\n';
+            candidato.getFrota().exibir();
+            std::cout << "\n1 - Confirmar frota\n"
+                      << "2 - Gerar outra frota\n\n";
+
+            int escolha;
+            while (true)
+            {
+                if (!lerInteiro("Escolha: ", escolha))
+                    return false;
+                if (escolha == 1 || escolha == 2)
+                    break;
+                mostrarErroTemporario("Opcao invalida!");
+            }
+
+            if (escolha == 1)
+            {
+                jogador = std::move(candidato);
+                break;
+            }
         }
     }
 
