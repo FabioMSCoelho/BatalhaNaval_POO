@@ -33,6 +33,8 @@ public:
     );
 
     bool todosNaviosAfundados() const;
+
+    std::vector<const Navio*> listarNavios() const;
 };
 
 #endif

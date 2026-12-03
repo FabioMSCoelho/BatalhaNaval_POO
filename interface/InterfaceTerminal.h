@@ -47,6 +47,8 @@ private:
         int numeroJogador
     );
 
+    void exibirEstadoFrota(const Jogador& jogador, int coluna);
+
     void exibirLogoMenu();
 
     void exibirNavioMenu();

@@ -6,6 +6,7 @@
 #include <utility>
 #include <thread>
 #include <chrono>
+#include <iomanip>
 
 #include "../navios/Cruzador.h"
 #include "../navios/Destroyer.h"
@@ -15,6 +16,72 @@
 
 InterfaceTerminal::InterfaceTerminal(Jogador& jogador1, Jogador& jogador2, Partida& partida)
 :jogador1(jogador1), jogador2(jogador2), partida(partida){}
+
+void InterfaceTerminal::exibirEstadoFrota(
+    const Jogador& jogador, int coluna
+)
+{
+    auto posicionarCursor = [&]()
+    {
+        std::cout << "\033[" << coluna << "G";
+    };
+
+    posicionarCursor();
+
+    std::cout << Cores::Negrito
+              << "ESTADO DA FROTA"
+              << Cores::Reset << "\n\n";
+
+    for (const Navio* navio : jogador.listarNavios())
+    {
+        // Posiciona cada linha do painel na coluna 47
+        posicionarCursor();
+
+        int tamanho = navio->getTamanho();
+        int atingidas = navio->getPartesAtingidas();
+
+        std::cout << std::left
+                  << std::setw(16)
+                  << navio->getNome();
+
+        for (int i = 0; i < tamanho; i++)
+        {
+            if (i < atingidas)
+            {
+                std::cout << Cores::Vermelho
+                          << "[X]" << Cores::Reset;
+            }
+            else
+            {
+                std::cout << Cores::Ciano
+                          << "[N]" << Cores::Reset;
+            }
+        }
+
+        std::cout << "  ";
+
+        if (navio->estaAfundado())
+        {
+            std::cout << Cores::Vermelho
+                      << "Afundado";
+        }
+        else if (atingidas > 0)
+        {
+            std::cout << Cores::Amarelo
+                      << "Danificado";
+        }
+        else
+        {
+            std::cout << Cores::Verde
+                      << "Intacto";
+        }
+
+        std::cout << Cores::Reset << '\n';
+    }
+
+    std::cout << std::right;
+}
+
 
 void InterfaceTerminal::exibirTituloCentralizado(
     const std::string& titulo,
@@ -251,10 +318,23 @@ void InterfaceTerminal::exibirTelaTurno(Jogador& jogador, int turno){
 
     std::cout << "\n";
     jogador.getFrota().exibir();
+    
+    // Salva a posicao abaixo do tabuleiro
+    std::cout << "\033[s";
+
+    // Retorna ao inicio do tabuleiro
+    std::cout << "\033[14A";
+
+    // Exibe o painel a direita
+    exibirEstadoFrota(jogador, 47);
+
+    // Retorna para baixo do tabuleiro
+    std::cout << "\033[u";
+    
     std::cout << "\n";
 
     exibirTituloCentralizado("Seu radar:");
-    std::cout << "\n";
+    std::cout << "\n"; 
 
     jogador.getRadar().exibir();
     std::cout << "\n";

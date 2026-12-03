@@ -17,6 +17,7 @@ TabuleiroRadar& Jogador::getRadar(){
     return radar;
 }
 
+
 bool Jogador::adicionarNavio(
     std::unique_ptr<Navio> navio,
     const Coordenada& inicio,
@@ -66,4 +67,17 @@ bool Jogador::atacar(Jogador& adversario, const Coordenada& coordenada){
 
     radar.registrarErro(coordenada);
     return false;  
+}
+
+
+std::vector<const Navio*> Jogador::listarNavios() const
+{
+    std::vector<const Navio*> resultado;
+
+    for (const auto& navio : navios)
+    {
+        resultado.push_back(navio.get());
+    }
+
+    return resultado;
 }
