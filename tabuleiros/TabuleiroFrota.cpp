@@ -12,6 +12,12 @@ TabuleiroFrota::TabuleiroFrota()
 
 }
 
+char TabuleiroFrota::simboloNavio(const Coordenada& coordenada) const
+{
+    const Navio* navio = getNavioNaPosicao(coordenada);
+    return navio ? navio->getSimbolo() : 'N';
+}
+
 bool TabuleiroFrota::posicionarNavio(
     Navio& navio,
     const Coordenada& inicio,

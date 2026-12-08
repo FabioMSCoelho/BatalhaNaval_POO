@@ -16,8 +16,11 @@ protected:
 
     TipoCelula celulas[TAMANHO][TAMANHO];
 
+    virtual char simboloNavio(const Coordenada& coordenada) const;
+
 public:
     Tabuleiro();
+    virtual ~Tabuleiro() = default;
 
     bool coordenadaValida(const Coordenada& coordenada) const;
 

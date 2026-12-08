@@ -29,6 +29,11 @@ TipoCelula Tabuleiro::getCelula(const Coordenada& coordenada) const
     // }
 }
 
+char Tabuleiro::simboloNavio(const Coordenada&) const
+{
+    return 'N';
+}
+
 void Tabuleiro::exibir() const
 {
     std::cout << "  ";
@@ -54,7 +59,7 @@ void Tabuleiro::exibir() const
                     break;
 
                 case TipoCelula::Navio:
-                    simbolo = 'N';
+                    simbolo = simboloNavio({i, j});
                     cor = Cores::Ciano;
                     break;
 

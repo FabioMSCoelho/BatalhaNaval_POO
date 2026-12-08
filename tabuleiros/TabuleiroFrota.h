@@ -9,6 +9,8 @@ class TabuleiroFrota : public Tabuleiro
 private:
     Navio* navios[TAMANHO][TAMANHO];
 
+    char simboloNavio(const Coordenada& coordenada) const override;
+
 public:
     TabuleiroFrota();
 
